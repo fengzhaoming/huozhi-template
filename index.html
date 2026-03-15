@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>品类标准货值模版与货值维护</title>
+  <style>
+    :root {
+      --bg: #f3f4f7;
+      --sidebar: #2e2b4a;
+      --sidebar-hover: #3a365d;
+      --sidebar-text: #c9cada;
+      --brand: #22c7c7;
+      --topbar: #ececef;
+      --card: #ffffff;
+      --line: #e6e8ee;
+      --line-soft: #eff1f5;
+      --text: #31374a;
+      --subtle: #8b90a3;
+      --primary: #13b5b1;
+      --primary-dark: #0a9d9d;
+      --primary-soft: #e8fbfb;
+      --teal-accent: #43b7b3;
+      --teal-accent-soft: #edf9f8;
+      --green: #1fad74;
+      --green-soft: #eef9f4;
+      --orange: #f0a020;
+      --orange-soft: #fff7e7;
+      --red: #eb5757;
+      --red-soft: #fff0f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 152px 1fr;
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .brand {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--brand);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav {
+      padding: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      text-align: left;
+      line-height: 1.2;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-text {
+      display: block;
+      font-size: 12px;
+      margin-top: 0;
+      white-space: nowrap;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 48px;
+      background: var(--topbar);
+      border-bottom: 1px solid #dde0e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      color: #6f7588;
+    }
+
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crumb-current {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 12px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .view-card {
+      background: var(--card);
+      border: 1px solid #e3e5ea;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1px;
+      background: #f2f3f6;
+      border-bottom: 1px solid #e3e5ea;
+      padding-left: 10px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: #6c7184;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--text);
+      border-top: 2px solid var(--primary);
+      padding-top: 7px;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      min-height: 30px;
+      border: 1px solid #dcdfe6;
+      border-radius: 2px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 10px;
+    }
+
+    textarea {
+      min-height: 82px;
+      padding-top: 8px;
+      resize: vertical;
+    }
+
+    .w120 { width: 120px; }
+    .w140 { width: 140px; }
+    .w160 { width: 160px; }
+    .w180 { width: 180px; }
+    .w220 { width: 220px; }
+
+    .btn {
+      min-height: 30px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-blue {
+      background: var(--teal-accent);
+      border-color: var(--teal-accent);
+      color: #fff;
+    }
+
+    .btn-blue:hover {
+      background: #33a9a4;
+      border-color: #33a9a4;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: #dcdfe6;
+      color: var(--text);
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--subtle);
+      font-size: 11px;
+    }
+
+    .summary-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag.success {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: #d1ebdc;
+    }
+
+    .tag.warn {
+      color: var(--orange);
+      background: var(--orange-soft);
+      border-color: #f6e2b0;
+    }
+
+    .tag.danger {
+      color: var(--red);
+      background: var(--red-soft);
+      border-color: #f2d3d3;
+    }
+
+    .tag.info {
+      color: var(--primary-dark);
+      background: var(--teal-accent-soft);
+      border-color: #cdecea;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      border: 1px solid #e8eaef;
+      background: #fafbfd;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      color: #8d93a6;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-desc {
+      color: #9ba1b4;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #e7e8ee;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #eef0f4;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f7f8fb;
+      color: #5d6478;
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: #fbfdff;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.2;
+      border: 1px solid transparent;
+    }
+
+    .status.success {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: #cfe7da;
+    }
+
+    .status.warn {
+      color: var(--orange);
+      background: var(--orange-soft);
+      border-color: #f5dfaf;
+    }
+
+    .status.danger {
+      color: var(--red);
+      background: var(--red-soft);
+      border-color: #f3d1d1;
+    }
+
+    .status.info {
+      color: var(--primary-dark);
+      background: var(--teal-accent-soft);
+      border-color: #cdecea;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--primary-dark);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      color: var(--primary);
+    }
+
+    .hint {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid #eaecf2;
+      background: #fafbfd;
+      color: var(--subtle);
+      line-height: 1.7;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 12px;
+    }
+
+    .list-box,
+    .detail-box {
+      border: 1px solid #e7e8ee;
+      background: #fff;
+    }
+
+    .box-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef0f4;
+      background: #fafbfd;
+      font-weight: 600;
+    }
+
+    .list-items {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-item {
+      border: 0;
+      border-bottom: 1px solid #f0f1f5;
+      background: #fff;
+      text-align: left;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .list-item.active,
+    .list-item:hover {
+      background: #f7fbff;
+    }
+
+    .list-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--subtle);
+      font-size: 11px;
+    }
+
+    .detail-body {
+      padding: 12px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      border: 1px solid #eceef3;
+      background: #fafbfd;
+      padding: 10px;
+    }
+
+    .metric-name {
+      color: var(--subtle);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      color: var(--subtle);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    dialog {
+      width: min(760px, calc(100vw - 24px));
+      border: 0;
+      padding: 0;
+      border-radius: 4px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+    }
+
+    dialog::backdrop {
+      background: rgba(34, 39, 54, 0.36);
+    }
+
+    .dialog-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid #eceef3;
+      background: #fafbfd;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .dialog-body {
+      padding: 14px;
+      background: #fff;
+    }
+
+    .dialog-desc {
+      margin: 0 0 12px;
+      color: var(--subtle);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1180px) {
+      .stats,
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        padding: 10px;
+      }
+
+      .split,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">SMS</div>
+      <div class="nav">
+        <button class="nav-btn active" data-page="template"><span class="nav-text">模版维护</span></button>
+        <button class="nav-btn" data-page="compare"><span class="nav-text">货值维护</span></button>
+        <button class="nav-btn" data-page="risk"><span class="nav-text">客户AR货值风险</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="crumbs">
+          <span>首页</span>
+          <span>/</span>
+          <span class="crumb-current" id="pageTitle">品类标准货值模版维护</span>
+        </div>
+        <div>fengxiaoming</div>
+      </div>
+
+      <div class="content">
+        <section class="page active" id="page-template">
+          <div class="view-card">
+            <div class="tabs">
+              <button class="tab active">模版管理</button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <input class="w180" placeholder="品类名称" />
+                <select class="w120">
+                  <option>全部状态</option>
+                  <option>启用</option>
+                  <option>停用</option>
+                </select>
+                <button class="btn btn-primary" type="button">查询</button>
+                <button class="btn btn-blue" type="button" data-open-dialog="templateDialog">新增模版</button>
+                <button class="btn btn-ghost" type="button">Excel导入</button>
+                <button class="btn btn-ghost" type="button">批量修改</button>
+              </div>
+
+              <div class="summary">
+                <div>按品类集中维护 `LTL`、`OS`、`AHS`、`Standard` 四类标准货值模版，每个品类仅保留一条模版记录。</div>
+                <div class="summary-tags">
+                  <span class="tag success">启用模版 26</span>
+                  <span class="tag warn">停用模版 4</span>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>品类</th>
+                      <th>LTL标准货值</th>
+                      <th>OS标准货值</th>
+                      <th>AHS标准货值</th>
+                      <th>Standard标准货值</th>
+                      <th>差异阈值</th>
+                      <th>状态</th>
+                      <th>生效时间</th>
+                      <th>备注</th>
+                      <th>更新人</th>
+                      <th>更新时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>家具</td>
+                      <td>180</td>
+                      <td>120</td>
+                      <td>95</td>
+                      <td>120</td>
+                      <td>10%</td>
+                      <td><span class="status success">启用</span></td>
+                      <td>2026-03-01</td>
+                      <td>家具类统一模板</td>
+                      <td>张敏</td>
+                      <td>2026-03-10 09:30</td>
+                      <td><button class="link-btn" type="button" data-open-dialog="templateDialog">编辑</button></td>
+                    </tr>
+                    <tr>
+                      <td>家电</td>
+                      <td>210</td>
+                      <td>260</td>
+                      <td>180</td>
+                      <td>220</td>
+                      <td>15%</td>
+                      <td><span class="status success">启用</span></td>
+                      <td>2026-03-02</td>
+                      <td>家电类统一模板</td>
+                      <td>李静</td>
+                      <td>2026-03-10 11:20</td>
+                      <td><button class="link-btn" type="button" data-open-dialog="templateDialog">编辑</button></td>
+                    </tr>
+                    <tr>
+                      <td>户外用品</td>
+                      <td>80</td>
+                      <td>90</td>
+                      <td>95</td>
+                      <td>88</td>
+                      <td>12%</td>
+                      <td><span class="status warn">停用</span></td>
+                      <td>2026-02-20</td>
+                      <td>旧模版待更新</td>
+                      <td>王玲</td>
+                      <td>2026-03-08 14:10</td>
+                      <td><button class="link-btn" type="button" data-open-dialog="templateDialog">查看</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-compare">
+          <div class="view-card">
+            <div class="tabs">
+              <button class="tab active">货值维护</button>
+            </div>
+            <div class="card-body">
+              <div class="stats">
+                <div class="stat-box">
+                  <div class="stat-label">货值记录数</div>
+                  <div class="stat-value">268</div>
+                  <div class="stat-desc">当前有效货值维护记录</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">自动填充</div>
+                  <div class="stat-value">219</div>
+                  <div class="stat-desc">差异在阈值内自动带出</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">人工管理</div>
+                  <div class="stat-value">31</div>
+                  <div class="stat-desc">差异超阈值待处理</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">缺少模版</div>
+                  <div class="stat-value">18</div>
+                  <div class="stat-desc">需补齐后再自动匹配</div>
+                </div>
+              </div>
+
+              <div class="toolbar">
+                <input class="w180" placeholder="SKU编码 / 品类" />
+                <select class="w140">
+                  <option>全部类型</option>
+                  <option>LTL</option>
+                  <option>OS</option>
+                  <option>AHS</option>
+                  <option>Standard</option>
+                </select>
+                <select class="w140">
+                  <option>全部结果</option>
+                  <option>自动填充</option>
+                  <option>人工管理</option>
+                  <option>缺少模版</option>
+                </select>
+                <button class="btn btn-primary" type="button">查询</button>
+                <button class="btn btn-ghost" type="button" id="openBatchHandleBtn">批量维护</button>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><input type="checkbox" id="batchSelectAll" /></th>
+                      <th>SKU编码</th>
+                      <th>品类</th>
+                      <th>类型</th>
+                      <th>客户填写货值</th>
+                      <th>标准模版货值</th>
+                      <th>差异比例</th>
+                      <th>生成时间</th>
+                      <th>通知时间</th>
+                      <th>处理结果</th>
+                      <th>结果说明</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><input type="checkbox" disabled /></td>
+                      <td>SKU-FUR-LTL-001</td>
+                      <td>家具</td>
+                      <td>LTL</td>
+                      <td>185</td>
+                      <td>180</td>
+                      <td>2.78%</td>
+                      <td>2026-03-10 14:20</td>
+                      <td>无需通知</td>
+                      <td><span class="status success">自动填充</span></td>
+                      <td>差异在 10% 阈值内</td>
+                      <td><button class="link-btn" type="button" data-open-dialog="compareDetailDialog">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td><input type="checkbox" class="batch-row-checkbox" data-batch-row="m1" /></td>
+                      <td>SKU-ELE-OS-018</td>
+                      <td>家电</td>
+                      <td>OS</td>
+                      <td>330</td>
+                      <td>260</td>
+                      <td>26.92%</td>
+                      <td>2026-03-10 16:05</td>
+                      <td>2026-03-10 16:05</td>
+                      <td><span class="status danger">人工管理</span></td>
+                      <td>差异超阈值 15%，已实时通知维护</td>
+                      <td><button class="link-btn goto-manual" type="button" data-manual="m1">去处理</button></td>
+                    </tr>
+                    <tr>
+                      <td><input type="checkbox" class="batch-row-checkbox" data-batch-row="m2" /></td>
+                      <td>SKU-AUTO-STD-025</td>
+                      <td>汽配</td>
+                      <td>Standard</td>
+                      <td>88</td>
+                      <td>-</td>
+                      <td>-</td>
+                      <td>2026-03-10 17:40</td>
+                      <td>2026-03-10 17:40</td>
+                      <td><span class="status warn">缺少模版</span></td>
+                      <td>未维护该品类类型模版，已实时通知补模版</td>
+                      <td><button class="link-btn goto-template" type="button">补模版</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-risk">
+          <div class="view-card">
+            <div class="tabs">
+              <button class="tab active">客户AR货值风险</button>
+            </div>
+            <div class="card-body">
+              <div class="stats">
+                <div class="stat-box">
+                  <div class="stat-label">正常客户</div>
+                  <div class="stat-value">82</div>
+                  <div class="stat-desc">覆盖率达标</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">预警客户</div>
+                  <div class="stat-value">16</div>
+                  <div class="stat-desc">需关注 AR 覆盖率</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">高风险客户</div>
+                  <div class="stat-value">5</div>
+                  <div class="stat-desc">建议限制出库</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">实时联动更新</div>
+                  <div class="stat-value">103</div>
+                  <div class="stat-desc">货值确认后即时同步</div>
+                </div>
+              </div>
+
+              <div class="toolbar">
+                <input class="w180" placeholder="客户名称" />
+                <select class="w140">
+                  <option>全部风险等级</option>
+                  <option>正常</option>
+                  <option>预警</option>
+                  <option>高风险</option>
+                </select>
+                <button class="btn btn-primary" type="button">查询</button>
+              </div>
+
+              <div class="summary">
+                <div></div>
+                <div class="summary-tags">
+                  <span class="tag success">正常：覆盖率 >= 100%</span>
+                  <span class="tag warn">预警客户：80% <= 覆盖率 &lt; 100%</span>
+                  <span class="tag danger">高风险：覆盖率 &lt; 80%</span>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>客户</th>
+                      <th>AR金额</th>
+                      <th>货值</th>
+                      <th>覆盖率（货值 / AR金额）</th>
+                      <th>风险状态</th>
+                      <th>可用额度</th>
+                      <th>最近更新时间</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>客户A</td>
+                      <td>1,200,000</td>
+                      <td>1,680,000</td>
+                      <td>140.0%</td>
+                      <td><span class="status success">正常</span></td>
+                      <td>2,000,000</td>
+                      <td>2026-03-10 18:10</td>
+                    </tr>
+                    <tr>
+                      <td>客户B</td>
+                      <td>980,000</td>
+                      <td>720,000</td>
+                      <td>73.5%</td>
+                      <td><span class="status danger">高风险</span></td>
+                      <td>1,500,000</td>
+                      <td>2026-03-10 18:10</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <dialog id="templateDialog">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title">新增 / 编辑品类货值模版</h3>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">按品类一次性维护 `LTL`、`OS`、`AHS`、`Standard` 四类标准货值，避免同一品类拆成多条记录。</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="dialogCategory">品类</label>
+            <input id="dialogCategory" value="家具" />
+          </div>
+          <div class="form-group">
+            <label for="dialogThreshold">差异阈值（%）</label>
+            <input id="dialogThreshold" type="number" value="10" />
+          </div>
+          <div class="form-group">
+            <label for="dialogLtlValue">LTL标准货值</label>
+            <input id="dialogLtlValue" type="number" value="180" />
+          </div>
+          <div class="form-group">
+            <label for="dialogOsValue">OS标准货值</label>
+            <input id="dialogOsValue" type="number" value="120" />
+          </div>
+          <div class="form-group">
+            <label for="dialogAhsValue">AHS标准货值</label>
+            <input id="dialogAhsValue" type="number" value="95" />
+          </div>
+          <div class="form-group">
+            <label for="dialogStandardValue">Standard标准货值</label>
+            <input id="dialogStandardValue" type="number" value="120" />
+          </div>
+          <div class="form-group">
+            <label for="dialogStatus">状态</label>
+            <select id="dialogStatus">
+              <option>启用</option>
+              <option>停用</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dialogEffective">生效时间</label>
+            <input id="dialogEffective" value="2026-03-01" />
+          </div>
+          <div class="form-group full">
+            <label for="dialogRemark">备注</label>
+            <textarea id="dialogRemark">家具大件默认货值模版。</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-dialog="templateDialog">取消</button>
+          <button class="btn btn-primary" type="button" id="saveTemplateBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="thresholdDialog">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title">阈值配置</h3>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">用于控制客户填写货值与标准模版差异在多大范围内可以自动填充。若品类有独立阈值，优先使用品类阈值。</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="configMode">配置维度</label>
+            <select id="configMode">
+              <option>全局默认阈值</option>
+              <option>按品类阈值</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="configCategory">品类</label>
+            <select id="configCategory">
+              <option>全部品类</option>
+              <option>家具</option>
+              <option>家电</option>
+              <option>汽配</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="configThreshold">自动填充阈值（%）</label>
+            <input id="configThreshold" type="number" value="10" />
+          </div>
+          <div class="form-group">
+            <label for="configStatus">状态</label>
+            <select id="configStatus">
+              <option>启用</option>
+              <option>停用</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-dialog="thresholdDialog">取消</button>
+          <button class="btn btn-primary" type="button" id="saveThresholdBtn">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="compareDetailDialog">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title">货值维护明细</h3>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">展示 SKU 维度货值记录的生成时间、提醒时间、模版匹配结果及最终处理状态。</p>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th>SKU编码</th><td>SKU-FUR-LTL-001</td></tr>
+              <tr><th>品类</th><td>家具</td></tr>
+              <tr><th>类型</th><td>LTL</td></tr>
+              <tr><th>客户填写货值</th><td>185</td></tr>
+              <tr><th>标准模版货值</th><td>180</td></tr>
+              <tr><th>差异比例</th><td>2.78%</td></tr>
+              <tr><th>生成时间</th><td>2026-03-10 14:20</td></tr>
+              <tr><th>通知时间</th><td>无需通知</td></tr>
+              <tr><th>通知方式</th><td>-</td></tr>
+              <tr><th>处理结果</th><td>自动填充</td></tr>
+              <tr><th>结果说明</th><td>差异在 10% 阈值内，系统自动填充标准货值。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-dialog="compareDetailDialog">关闭</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="manualHandleDialog">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title" id="manualTitle">人工处理详情：SKU-ELE-OS-018</h3>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">用于处理差异超阈值或缺少模版的记录，处理完成后直接生效，不增加审核链路。</p>
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-name">客户填写货值</div>
+            <div class="metric-value" id="manualCustomerValue">330</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">标准模版货值</div>
+            <div class="metric-value" id="manualTemplateValue">260</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">差异比例</div>
+            <div class="metric-value" id="manualDiffRatio">26.92%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">分流原因</div>
+            <div class="metric-value" id="manualReason" style="font-size:16px;">超阈值</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">生成时间</div>
+            <div class="metric-value" id="manualCreatedAt" style="font-size:16px;">2026-03-10 16:05</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">通知时间</div>
+            <div class="metric-value" id="manualNotifyAt" style="font-size:16px;">2026-03-10 16:05</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="manualResultValue">人工确认货值</label>
+            <input id="manualResultValue" type="number" value="300" />
+          </div>
+          <div class="form-group">
+            <label for="manualHandleType">处理动作</label>
+            <select id="manualHandleType">
+              <option>手工确认货值</option>
+              <option>修改标准模版</option>
+              <option>补充缺失模版</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="manualRemark">处理说明</label>
+            <textarea id="manualRemark">客户填写值明显偏高，按业务确认后的合理货值处理。</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" id="manualEditTemplateBtn">修改对应模版</button>
+          <button class="btn btn-ghost" type="button" data-close-dialog="manualHandleDialog">取消</button>
+          <button class="btn btn-primary" type="button" id="manualSaveBtn">标记已处理</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="batchHandleDialog">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h3 class="dialog-title">批量维护</h3>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">对已勾选的异常货值记录统一处理，适用于差异超阈值或缺少模版的数据。</p>
+        <div class="summary">
+          <div>当前已选 <strong id="batchSelectedCount">0</strong> 条记录，批量处理后直接生效。</div>
+          <div class="summary-tags">
+            <span class="tag danger">仅处理异常记录</span>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="batchHandleType">批量处理动作</label>
+            <select id="batchHandleType">
+              <option>手工确认货值</option>
+              <option>修改标准模版</option>
+              <option>补充缺失模版</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="batchResultValue">批量确认货值</label>
+            <input id="batchResultValue" type="number" value="300" />
+          </div>
+          <div class="form-group full">
+            <label for="batchRemark">批量处理说明</label>
+            <textarea id="batchRemark">按同类异常规则统一处理。</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-dialog="batchHandleDialog">取消</button>
+          <button class="btn btn-primary" type="button" id="batchSaveBtn">确认批量维护</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var pageMap = {
+        template: "品类标准货值模版维护",
+        compare: "货值维护",
+        risk: "客户AR货值风险"
+      };
+
+      var navs = document.querySelectorAll(".nav-btn");
+      var pages = document.querySelectorAll(".page");
+      var title = document.getElementById("pageTitle");
+
+      function showPage(pageId) {
+        navs.forEach(function (nav) {
+          nav.classList.toggle("active", nav.getAttribute("data-page") === pageId);
+        });
+        pages.forEach(function (page) {
+          page.classList.toggle("active", page.id === "page-" + pageId);
+        });
+        title.textContent = pageMap[pageId] || "品类标准货值模版维护";
+      }
+
+      navs.forEach(function (nav) {
+        nav.addEventListener("click", function () {
+          showPage(nav.getAttribute("data-page"));
+        });
+      });
+
+      function openDialog(id) {
+        var dialog = document.getElementById(id);
+        if (dialog) {
+          dialog.showModal();
+        }
+      }
+
+      function closeDialog(id) {
+        var dialog = document.getElementById(id);
+        if (dialog && dialog.open) {
+          dialog.close();
+        }
+      }
+
+      document.querySelectorAll("[data-open-dialog]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openDialog(btn.getAttribute("data-open-dialog"));
+        });
+      });
+
+      document.querySelectorAll("[data-close-dialog]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          closeDialog(btn.getAttribute("data-close-dialog"));
+        });
+      });
+
+      document.getElementById("saveTemplateBtn").addEventListener("click", function () {
+        closeDialog("templateDialog");
+        alert("品类标准货值模版已保存（演示）。");
+      });
+
+      document.getElementById("saveThresholdBtn").addEventListener("click", function () {
+        closeDialog("thresholdDialog");
+        alert("阈值配置已保存（演示）。");
+      });
+
+      var batchSelectAll = document.getElementById("batchSelectAll");
+      var batchRowCheckboxes = Array.prototype.slice.call(document.querySelectorAll(".batch-row-checkbox"));
+      var openBatchHandleBtn = document.getElementById("openBatchHandleBtn");
+
+      function getSelectedBatchRows() {
+        return batchRowCheckboxes.filter(function (checkbox) {
+          return checkbox.checked;
+        });
+      }
+
+      function syncBatchSelectAllState() {
+        var selectedRows = getSelectedBatchRows();
+        batchSelectAll.checked = batchRowCheckboxes.length > 0 && selectedRows.length === batchRowCheckboxes.length;
+      }
+
+      batchSelectAll.addEventListener("change", function () {
+        batchRowCheckboxes.forEach(function (checkbox) {
+          checkbox.checked = batchSelectAll.checked;
+        });
+      });
+
+      batchRowCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+          syncBatchSelectAllState();
+        });
+      });
+
+      openBatchHandleBtn.addEventListener("click", function () {
+        var selectedRows = getSelectedBatchRows();
+        if (!selectedRows.length) {
+          alert("请先勾选需要批量维护的异常记录。");
+          return;
+        }
+        document.getElementById("batchSelectedCount").textContent = selectedRows.length;
+        openDialog("batchHandleDialog");
+      });
+
+      var manualData = {
+        m1: {
+          title: "人工处理详情：SKU-ELE-OS-018",
+          customerValue: "330",
+          templateValue: "260",
+          diffRatio: "26.92%",
+          reason: "超阈值",
+          createdAt: "2026-03-10 16:05",
+          notifyAt: "2026-03-10 16:05",
+          resultValue: "300",
+          handleType: "手工确认货值",
+          remark: "客户填写值明显偏高，按业务确认后的合理货值处理。"
+        },
+        m2: {
+          title: "人工处理详情：SKU-AUTO-STD-025",
+          customerValue: "88",
+          templateValue: "-",
+          diffRatio: "-",
+          reason: "缺少模版",
+          createdAt: "2026-03-10 17:40",
+          notifyAt: "2026-03-10 17:40",
+          resultValue: "88",
+          handleType: "补充缺失模版",
+          remark: "该品类类型尚未维护标准模版，需先补齐模版后再重新匹配。"
+        }
+      };
+
+      function loadManualData(key) {
+        var data = manualData[key];
+        if (!data) {
+          return;
+        }
+        document.getElementById("manualTitle").textContent = data.title;
+        document.getElementById("manualCustomerValue").textContent = data.customerValue;
+        document.getElementById("manualTemplateValue").textContent = data.templateValue;
+        document.getElementById("manualDiffRatio").textContent = data.diffRatio;
+        document.getElementById("manualReason").textContent = data.reason;
+        document.getElementById("manualCreatedAt").textContent = data.createdAt;
+        document.getElementById("manualNotifyAt").textContent = data.notifyAt;
+        document.getElementById("manualResultValue").value = data.resultValue;
+        document.getElementById("manualHandleType").value = data.handleType;
+        document.getElementById("manualRemark").value = data.remark;
+      }
+
+      document.getElementById("manualSaveBtn").addEventListener("click", function () {
+        closeDialog("manualHandleDialog");
+        alert("人工处理结果已生效（演示）。");
+      });
+
+      document.getElementById("batchSaveBtn").addEventListener("click", function () {
+        var selectedRows = getSelectedBatchRows();
+        if (!selectedRows.length) {
+          alert("当前没有可提交的批量维护记录。");
+          return;
+        }
+        closeDialog("batchHandleDialog");
+        batchSelectAll.checked = false;
+        batchRowCheckboxes.forEach(function (checkbox) {
+          checkbox.checked = false;
+        });
+        alert("批量维护已生效（演示）。");
+      });
+
+      document.getElementById("manualEditTemplateBtn").addEventListener("click", function () {
+        closeDialog("manualHandleDialog");
+        showPage("template");
+        openDialog("templateDialog");
+      });
+
+      document.querySelectorAll(".goto-manual").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadManualData(btn.getAttribute("data-manual"));
+          openDialog("manualHandleDialog");
+        });
+      });
+
+      document.querySelectorAll(".goto-template").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          showPage("template");
+          openDialog("templateDialog");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
